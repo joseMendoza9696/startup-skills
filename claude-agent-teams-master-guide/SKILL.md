@@ -13,6 +13,26 @@ A team is several full Claude Code instances: one **lead** (the main session) pl
 
 Follow these steps in order when helping the user with a team.
 
+### 0. Ask which default agents the user wants
+
+Before designing anything, ask the user which agents they want by default. Read `references/default-agents.md` and show them the roster with each agent's role:
+
+| Agent | Model / effort | Role |
+| :- | :- | :- |
+| `orchestrator` | latest Sonnet, medium | Reads every agent's responsibility, adapts its own instructions, delegates to the right agent |
+| `planner` | latest Sonnet, medium | PRD (`create-prd`) then task list (`generate-tasks`), until approved |
+| `developer` | latest Opus, medium | Implements tasks (`process-task-list`, `find-skills`, `ub-mode`), hands code to `qa-security`, fixes findings |
+| `designer` | latest Opus, medium | HTML prototype in `/prototipo` |
+| `documenter` | latest Sonnet, medium | Architecture docs in `/docs`; `architecture.md` (max 400 lines) indexes sub-folders per module; module docs include Mermaid diagrams |
+| `qa-security` | latest Sonnet, medium | Bug hunting + vulnerabilities (BugHunter skills picked by stack, `ub-mode`); returns findings to `developer` |
+
+Then ask two things:
+
+1. **Which agents do you want by default?** (multi-select; recommend a subset that fits the task)
+2. **Do you want to modify the behavior of any agent?** If yes, which one and what changes (model, effort, skills, output, rules, handoffs). Apply the edit to that agent only and confirm the final definition.
+
+Save the confirmed roster as `.claude/agents/<name>.md` definitions (format in the reference). Skip this step only if the user already stated their roster. The chosen agents feed the team design in the next steps.
+
 ### 1. Decide: team, subagent, or single session
 
 | Situation | Use |
@@ -93,6 +113,8 @@ State the relevant ones before the user commits to a design, because they can't 
 While the experimental flag is enabled, any subagent Claude *names* launches as a **teammate** without asking for confirmation. If the user wants plain subagents, set the variable to `"0"` (applies live on save).
 
 ## Where to look next
+
+Read `references/default-agents.md` for the default agent roster: full role definitions, handoff flow (`developer` <-> `qa-security` loop), how to customize, and how to save them as `.claude/agents/` definitions.
 
 Read `references/technical-reference.md` when the question is about any of: enabling and precedence rules, display modes (`teammateMode`, tmux, iTerm2), UI controls and keyboard shortcuts, model selection order, plan approval, reusing `.claude/agents/` definitions as teammates, permissions, storage paths, shutdown, hooks, token/caching costs, troubleshooting symptoms, or the full limitations list.
 
